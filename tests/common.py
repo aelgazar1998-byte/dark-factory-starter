@@ -1,8 +1,10 @@
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -104,6 +106,11 @@ class Base(unittest.TestCase):
         self.tmp = tempfile.mkdtemp(prefix="factory-test-")
         self.addCleanup(self.nuke)
         self.store = Store(self.tmp)
+        # Scripted answers are not a terminal: same result from a real shell,
+        # an agent or CI.
+        stdin = mock.patch("sys.stdin", io.StringIO())
+        stdin.start()
+        self.addCleanup(stdin.stop)
 
     def nuke(self):
         import shutil

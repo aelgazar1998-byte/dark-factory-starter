@@ -362,10 +362,13 @@ class Interview:
                 self.out("Applied.")
 
     def confirm(self, prompt):
+        default = "[Y/n]" in prompt  # the capital letter is what Enter means
         if not sys.stdin.isatty():
-            return True  # non-interactive: proceed without blocking
+            return default  # non-interactive: proceed without blocking
         try:
             raw = self.input_fn(prompt).strip().lower()
         except (EOFError, KeyboardInterrupt):
             return False
-        return raw in ("", "y", "yes")
+        if raw == "":
+            return default
+        return raw in ("y", "yes")

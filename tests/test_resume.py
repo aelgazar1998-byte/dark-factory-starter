@@ -1,4 +1,5 @@
 import os
+from unittest import mock
 
 from factorylib.interview import Interview
 from tests.common import (Base, GOOD_ANSWERS, INTERVIEW_JSON, QUESTION_IDS,
@@ -38,6 +39,13 @@ class TestResume(Base):
         self.assertIn("Resuming: 13 of 27 answered", transcript2)
         self.assertEqual(len(suffix), asked["n"], "only the unanswered questions get asked")
         self.assertEqual(float(GOOD_ANSWERS[13]), result2[QUESTION_IDS[13]])
+
+    def test_enter_means_the_capital_letter(self):
+        iv = Interview(INTERVIEW_JSON, out=lambda s: None, input_fn=lambda _p="": "")
+        with mock.patch("sys.stdin") as stdin:
+            stdin.isatty.return_value = True
+            self.assertTrue(iv.confirm("Save this factory? [Y/n]"))
+            self.assertFalse(iv.confirm("Apply these numbers instead? [y/N]"))
 
     def test_resume_state_removed_after_success(self):
         _, _ = self.full_interview()
