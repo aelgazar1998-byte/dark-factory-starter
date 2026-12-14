@@ -1,0 +1,24 @@
+{
+  "required": [
+    "invoice",
+    "invoice_id:",
+    "supplier:",
+    "date:",
+    "total:"
+  ],
+  "forbidden": [
+    "draft"
+  ],
+  "length": {
+    "min": 1,
+    "max": 1200
+  },
+  "numbers": {
+    "from_source": true,
+    "only_from_source": true,
+    "min_count": null,
+    "allowed": []
+  },
+  "custom": null,
+  "_how": "Filled from the interview rules: the 4 field labels required, 'DRAFT' forbidden, every source number must reappear (this is what catches a skipped amount) and every piece number must exist in the source (this is what catches an invented total)."
+}

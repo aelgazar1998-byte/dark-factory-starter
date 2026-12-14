@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "title": "Dark Factory Interview",
+  "intro": "Answer one question at a time. Your answers are saved after every question, so you can stop and resume later.",
+  "sections": [
+    {
+      "id": "work",
+      "title": "Work",
+      "questions": [
+        {
+          "id": "weekly_manual",
+          "section": "work",
+          "question": "What do you do by hand every week? List each repeating task on its own line.",
+          "why": "We need the raw material of your week before we can automate any part of it.",
+          "example": "Write 5 product descriptions\nReply to supplier emails\nBuild the weekly numbers report",
+          "validation": {"type": "list", "min_items": 1, "max_items": 30, "item": {"type": "text", "min_length": 3}}
+        },
+        {
+          "id": "first_task",
+          "question": "Which one task should the first production line do?",
+          "why": "One line, one job. The first line is where you learn what 'good enough' means for you.",
+          "example": "Write 5 product descriptions",
+          "validation": {"type": "text", "min_length": 3}
+        },
+        {
+          "id": "frequency",
+          "question": "How often does that task happen?",
+          "why": "Frequency decides how much review time each piece can cost you.",
+          "example": "weekly",
+          "validation": {"type": "choice", "options": ["many times a day", "daily", "weekly", "every two weeks", "monthly"], "allow_other": true}
+        },
+        {
+          "id": "facts_source",
+          "question": "Where do the facts come from (the numbers and details the work must use)?",
+          "why": "The gate checks that facts from the source actually appear in the output. No source, no check.",
+          "example": "The supplier sheet: docs/supplier-sheet.md",
+          "validation": {"type": "text", "min_length": 3}
+        }
+      ]
+    },
+    {
+      "id": "target",
+      "title": "Target",
+      "questions": [
+        {
+          "id": "result_7d",
+          "question": "What result do you want 7 days from now?",
+          "why": "A week is the smallest honest test of a line.",
+          "example": "The line produces all 5 descriptions with me reviewing each one",
+          "validation": {"type": "text", "min_length": 3}
+        },
+        {
+          "id": "result_30d",
+          "question": "What result do you want 30 days from now?",
+          "why": "A month is long enough to see if review can safely drop.",
+          "example": "Review dropped to every second piece and nothing bad slipped through",
+          "validation": {"type": "text", "min_length": 3}
+        },
+        {
+          "id": "result_90d",
+          "question": "What result do you want 90 days from now?",
+          "why": "A quarter is where earned autonomy either proved itself or did not.",
+          "example": "The line runs at my target review level and I only handle exceptions",
+          "validation": {"type": "text", "min_length": 3}
+        },
+        {
+          "id": "kpis",
+          "question": "Name 1 to 3 KPIs. For each: name, today's number, target number. Format: name | today | target (one KPI per line).",
+          "why": "Status compares measured numbers against these. Without a today number, progress is a feeling.",
+          "example": "descriptions per week | 5 | 20\nminutes I spend per piece | 15 | 3\npieces returned by clients | 1 | 0",
+          "validation": {"type": "kpis", "min_items": 1, "max_items": 3}
+        }
+      ]
+    },
+    {
+      "id": "models",
+      "title": "Models",
+      "questions": [
+        {
+          "id": "ai_tool",
+          "question": "Which AI tool do you have installed that can run from a terminal?",
+          "why": "The worker and the judge are just commands. We need the tool that provides them.",
+          "example": "claude code",
+          "validation": {"type": "text", "min_length": 2}
+        },
+        {
+          "id": "worker_model",
+          "question": "Which model should be the worker (does the work)?",
+          "why": "Worker and judge should be different models when possible, so they do not share blind spots.",
+          "example": "the fast small model",
+          "validation": {"type": "text", "min_length": 2}
+        },
+        {
+          "id": "judge_model",
+          "question": "Which model should be the judge (checks the work against the acceptance rules)?",
+          "why": "A separate judge turns 'looks fine' into a repeatable decision.",
+          "example": "the bigger model",
+          "validation": {"type": "text", "min_length": 2}
+        },
+        {
+          "id": "worker_command",
+          "question": "The exact command that runs the worker. Tip: quote arguments, e.g. mytool run --model \"fast\" --in -",
+          "why": "The line runs this command with the task on stdin and reads the piece from stdout.",
+          "example": "mytool run --model fast --task-from -",
+          "validation": {"type": "command"}
+        },
+        {
+          "id": "judge_command",
+          "question": "The exact command that runs the judge. It receives the work, the source it was made from, and the acceptance rules on stdin as JSON.",
+          "why": "The judge must see the work, the source and the rules - never the gate errors or the worker's tries - so its verdict stays independent.",
+          "example": "mytool run --model big --judge-from -",
+          "validation": {"type": "command"}
+        },
+        {
+          "id": "monthly_budget",
+          "question": "Monthly budget for AI usage (a number, in your currency).",
+          "why": "Retries cost money. The budget caps how hard the line is allowed to try.",
+          "example": "50",
+          "validation": {"type": "number", "min": 0, "max": 1000000, "integer": false}
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "title": "Tools and access",
+      "questions": [
+        {
+          "id": "may_read",
+          "question": "What may the line read? One path or folder per line.",
+          "why": "Read access is the blast radius of a mistake. Keep it small.",
+          "example": "docs/\ninputs/",
+          "validation": {"type": "paths", "min_items": 1, "max_items": 50}
+        },
+        {
+          "id": "may_write",
+          "question": "What may the line write? One path or folder per line.",
+          "why": "Write access is where damage happens. The line should only write into its own output folders.",
+          "example": "lines/main-digest/out/\nqueue/",
+          "validation": {"type": "paths", "min_items": 1, "max_items": 50}
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review",
+      "questions": [
+        {
+          "id": "run_without_you",
+          "question": "What may run without you? One item per line.",
+          "why": "This is the whitelist for autonomous runs. Anything not on it stops and waits.",
+          "example": "draft the weekly description set\ncheck numbers against the supplier sheet",
+          "validation": {"type": "list", "min_items": 1, "max_items": 30, "item": {"type": "text", "min_length": 3}}
+        },
+        {
+          "id": "needs_you",
+          "question": "What always needs you, no matter what? One item per line. (Spending money, publishing, sending, deleting, contracts are ALWAYS human and cannot be changed by any answer or setting.)",
+          "why": "The stop rule and the red lines protect you from the line making irreversible moves.",
+          "example": "anything a client will see\nanything that spends money",
+          "validation": {"type": "list", "min_items": 1, "max_items": 30, "item": {"type": "text", "min_length": 3}}
+        },
+        {
+          "id": "fixed_steps",
+          "question": "Which steps of that task never change, no matter who does it? One step per line. (These are the steps worth turning into a script with a test - see docs/SCRIPT_OR_AGENT.md. PLAN.md will mark each step SCRIPT, AGENT or HUMAN.)",
+          "why": "Fixed steps are the cheapest to automate: same inputs, same steps, same result. Everything else stays judgment work for an agent.",
+          "example": "Pull the numbers from the sales sheet\nPut them into the report template\nSend the draft to me",
+          "validation": {"type": "list", "min_items": 1, "max_items": 30, "item": {"type": "text", "min_length": 3}}
+        },
+        {
+          "id": "minutes_per_day",
+          "question": "How many minutes a day do you have for this line?",
+          "why": "This is the whole budget. Pieces x review share x minutes per review must fit inside it.",
+          "example": "20",
+          "validation": {"type": "number", "min": 1, "max": 720, "integer": true}
+        },
+        {
+          "id": "minutes_per_review",
+          "question": "How many minutes does one review take you?",
+          "why": "Review cost = pieces x review share x this number. It is the main lever when time does not fit.",
+          "example": "5",
+          "validation": {"type": "number", "min": 1, "max": 240, "integer": true}
+        },
+        {
+          "id": "pieces_per_week",
+          "question": "How many pieces per week does the line produce?",
+          "why": "Volume x review cost is what decides whether earned autonomy is a luxury or a need.",
+          "example": "10",
+          "validation": {"type": "number", "min": 1, "max": 10000, "integer": true}
+        },
+        {
+          "id": "review_target_pct",
+          "question": "What review percentage do you want to end at? (5 to 100; the line starts at 100 and earns its way down.)",
+          "why": "This is the floor the earned-autonomy ladder walks towards. It can never go below 5.",
+          "example": "10",
+          "validation": {"type": "number", "min": 5, "max": 100, "integer": true}
+        }
+      ]
+    },
+    {
+      "id": "quality",
+      "title": "Quality",
+      "questions": [
+        {
+          "id": "accepted_rules",
+          "question": "Give 3 rules for ACCEPTED work. Each must be answerable yes or no by a stranger. One rule per line.",
+          "why": "The gate and the judge can only enforce rules a stranger could check without context.",
+          "example": "Contains the exact phrase 'Summary:' at the start\nNo sentence is longer than 25 words\nEvery number from the source appears in the text",
+          "validation": {"type": "rules", "count": 3}
+        },
+        {
+          "id": "rejected_rules",
+          "question": "Give 3 rules for REJECTED work. Each must be answerable yes or no by a stranger. One rule per line.",
+          "why": "Reject rules become hard checks: if one fires, the piece goes back to the worker.",
+          "example": "Contains the word 'guaranteed'\nMentions a number that is not in the source\nIs longer than 500 words",
+          "validation": {"type": "rules", "count": 3}
+        },
+        {
+          "id": "excellent_rules",
+          "question": "Give 3 rules for EXCELLENT work. Each must be answerable yes or no by a stranger. One rule per line.",
+          "why": "Excellent rules are the goal the judge rewards, not the bar the gate demands.",
+          "example": "The first sentence states the main benefit\nAt least one number appears in each third of the text\nThe last sentence is one clear next step",
+          "validation": {"type": "rules", "count": 3}
+        }
+      ]
+    },
+    {
+      "id": "stop_rule",
+      "title": "Stop rule",
+      "questions": [
+        {
+          "id": "max_tries",
+          "question": "How many tries does the worker get before the piece comes to you? (1 to 10)",
+          "why": "This is your stop rule: after this many failed tries the line stops spending and waits for you.",
+          "example": "3",
+          "validation": {"type": "number", "min": 1, "max": 10, "integer": true}
+        }
+      ]
+    }
+  ]
+}

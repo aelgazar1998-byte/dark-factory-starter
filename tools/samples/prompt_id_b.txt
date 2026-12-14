@@ -1,0 +1,9 @@
+# Session preamble (saved copy)
+
+Session reference: req_1b8e44d02f9ac775
+Workspace: quarterly-review
+You may read files under ./data only.
+Never print raw customer rows.
+Summarise before you quote; quote at most 3 rows.
+The ledger hash for this run is 4f8a2c91be77d013.
+Answer in English.

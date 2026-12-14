@@ -1,0 +1,23 @@
+{
+  "required": [
+    "ad copy variations",
+    "1.",
+    "2.",
+    "3."
+  ],
+  "forbidden": [
+    "guaranteed"
+  ],
+  "length": {
+    "min": 1,
+    "max": 2500
+  },
+  "numbers": {
+    "from_source": true,
+    "only_from_source": true,
+    "min_count": null,
+    "allowed": []
+  },
+  "custom": null,
+  "_how": "Filled from the interview rules: header and the 3 numbers required, 'guaranteed' forbidden, all source numbers must reappear and every piece number must exist in the source (an invented price fails here)."
+}

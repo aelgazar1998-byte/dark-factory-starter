@@ -1,0 +1,9 @@
+metric,value,period,status
+gross_revenue_mad,184260.50,2026-11,
+orders,1487,2026-11,
+avg_basket_mad,123.85,2026-11,
+returns_rate_pct,3.2,2026-11,
+repeat_customer_pct,28.5,2026-11,
+week_vs_peak_pct,-67.4,2026-11,
+gross_revenue_mad,158900.00,2026-10,old
+avg_basket_mad,118.20,2026-10,old

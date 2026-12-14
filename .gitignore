@@ -1,0 +1,16 @@
+# your factory data - answers and outputs are yours, not the starter's
+/my-factory/
+factory.json
+answers.json
+.interview-state.json
+**/lines/*/out/
+**/lines/*/checks.json.bak
+log.jsonl
+state.json
+queue/
+__pycache__/
+.DS_Store
+
+# the finished examples ship with their config
+!/examples/*/factory.json
+!/examples/*/answers.json

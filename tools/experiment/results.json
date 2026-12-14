@@ -1,0 +1,182 @@
+{
+ "note": "arm 2 was added after seeing arms 1 and 3 (arm 2 = lean context), to separate context size from model. Costs are list-price equivalent, not money paid. Arm 3 cost includes the planner call charged in full to every run. Arm 1/2 startup cache write priced at $8/M (1h write, list).",
+ "arms": {
+  "arm1_default_opus_full_setup": {
+   "runs": 18,
+   "accepted_first": 15,
+   "accepted_final": 15,
+   "cost_total_usd": 19.456,
+   "cost_per_run_usd": 1.0809,
+   "cost_per_accepted_usd": 1.297,
+   "wall_mean_s": 28.2,
+   "retries_total": 0,
+   "excluding_T4": {
+    "runs": 15,
+    "accepted_final": 15,
+    "cost_per_run_usd": 1.0823,
+    "cost_per_accepted_usd": 1.0823
+   },
+   "by_task": {
+    "T1": {
+     "accepted": 3,
+     "of": 3,
+     "cost_mean_usd": 1.0969,
+     "wall_mean_s": 32.9
+    },
+    "T2": {
+     "accepted": 3,
+     "of": 3,
+     "cost_mean_usd": 1.0648,
+     "wall_mean_s": 24.5
+    },
+    "T3": {
+     "accepted": 3,
+     "of": 3,
+     "cost_mean_usd": 1.0952,
+     "wall_mean_s": 26.3
+    },
+    "T4": {
+     "accepted": 0,
+     "of": 3,
+     "cost_mean_usd": 1.0738,
+     "wall_mean_s": 27.4
+    },
+    "T5": {
+     "accepted": 3,
+     "of": 3,
+     "cost_mean_usd": 1.0885,
+     "wall_mean_s": 30.8
+    },
+    "T6": {
+     "accepted": 3,
+     "of": 3,
+     "cost_mean_usd": 1.066,
+     "wall_mean_s": 27.3
+    }
+   },
+   "cost_split_mean_usd": {
+    "startup_cache_write": 1.015,
+    "the_rest": 0.0659,
+    "cache_write_tokens_mean": 126868
+   }
+  },
+  "arm2_opus_lean_context_added_afterwards": {
+   "runs": 18,
+   "accepted_first": 15,
+   "accepted_final": 15,
+   "cost_total_usd": 4.022,
+   "cost_per_run_usd": 0.2234,
+   "cost_per_accepted_usd": 0.2681,
+   "wall_mean_s": 21.8,
+   "retries_total": 0,
+   "excluding_T4": {
+    "runs": 15,
+    "accepted_final": 15,
+    "cost_per_run_usd": 0.2284,
+    "cost_per_accepted_usd": 0.2284
+   },
+   "by_task": {
+    "T1": {
+     "accepted": 3,
+     "of": 3,
+     "cost_mean_usd": 0.2628,
+     "wall_mean_s": 24.2
+    },
+    "T2": {
+     "accepted": 3,
+     "of": 3,
+     "cost_mean_usd": 0.2021,
+     "wall_mean_s": 19.2
+    },
+    "T3": {
+     "accepted": 3,
+     "of": 3,
+     "cost_mean_usd": 0.252,
+     "wall_mean_s": 20.6
+    },
+    "T4": {
+     "accepted": 0,
+     "of": 3,
+     "cost_mean_usd": 0.1987,
+     "wall_mean_s": 19.1
+    },
+    "T5": {
+     "accepted": 3,
+     "of": 3,
+     "cost_mean_usd": 0.2244,
+     "wall_mean_s": 26.8
+    },
+    "T6": {
+     "accepted": 3,
+     "of": 3,
+     "cost_mean_usd": 0.2007,
+     "wall_mean_s": 21.0
+    }
+   },
+   "cost_split_mean_usd": {
+    "startup_cache_write": 0.1646,
+    "the_rest": 0.0588,
+    "cache_write_tokens_mean": 20581
+   }
+  },
+  "arm3_factory_cheap_worker_gate_review": {
+   "runs": 18,
+   "accepted_first": 14,
+   "accepted_final": 15,
+   "cost_total_usd": 2.241,
+   "cost_per_run_usd": 0.1245,
+   "cost_per_accepted_usd": 0.1494,
+   "wall_mean_s": 135.7,
+   "retries_total": 1,
+   "excluding_T4": {
+    "runs": 15,
+    "accepted_final": 15,
+    "cost_per_run_usd": 0.1234,
+    "cost_per_accepted_usd": 0.1234
+   },
+   "by_task": {
+    "T1": {
+     "accepted": 3,
+     "of": 3,
+     "cost_mean_usd": 0.1147,
+     "wall_mean_s": 101.4
+    },
+    "T2": {
+     "accepted": 3,
+     "of": 3,
+     "cost_mean_usd": 0.1487,
+     "wall_mean_s": 217.3
+    },
+    "T3": {
+     "accepted": 3,
+     "of": 3,
+     "cost_mean_usd": 0.1131,
+     "wall_mean_s": 114.1
+    },
+    "T4": {
+     "accepted": 0,
+     "of": 3,
+     "cost_mean_usd": 0.1303,
+     "wall_mean_s": 99.0
+    },
+    "T5": {
+     "accepted": 3,
+     "of": 3,
+     "cost_mean_usd": 0.1238,
+     "wall_mean_s": 85.1
+    },
+    "T6": {
+     "accepted": 3,
+     "of": 3,
+     "cost_mean_usd": 0.1166,
+     "wall_mean_s": 197.4
+    }
+   },
+   "cost_split_mean_usd": {
+    "plan": 0.0668,
+    "worker": 0.0147,
+    "review": 0.043
+   }
+  }
+ }
+}

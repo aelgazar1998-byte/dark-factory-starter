@@ -1,0 +1,4 @@
+model,calls,input,cache_writes_5m,cache_writes_1h,cache_reads,output
+claude-opus-5-5,412,182340,402110,0,8112300,91200
+claude-sonnet-5-5,1203,512050,1004880,0,21668420,148930
+glm-5.3-flash,48201,88410,190255,0,12214760,210470

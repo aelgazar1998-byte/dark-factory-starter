@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Routing cost estimator (estimate, not a guarantee)</title>
+<style>
+:root{--ink:#1b1f24;--mut:#5b6672;--line:#d8dee4;--bg:#f6f8fa;--acc:#0b5fff;--warn:#9a3412}
+*{box-sizing:border-box}body{font:15px/1.5 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;margin:0}
+main{max-width:980px;margin:0 auto;padding:24px 18px 60px}h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 8px}
+.sub{color:var(--mut);margin:0 0 16px}.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+input,select{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
+table{border-collapse:collapse;width:100%}th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}.big{font-size:22px;font-weight:650}.neg{color:var(--warn)}
+code,pre{font:13px ui-monospace,Menlo,monospace;background:#fff;border:1px solid var(--line);border-radius:6px}pre{padding:10px;overflow:auto;white-space:pre-wrap}code{padding:1px 5px}
+.note{font-size:13px;color:var(--mut)}.tabs button{padding:6px 12px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font:inherit}.tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+</style></head><body><main>
+<h1>Routing cost estimator</h1>
+<p class="sub">Offline, single page. List-price equivalent only (not money paid, not a quote). Estimates built from our measured data; your numbers will differ. This page never promises savings: if routing costs you more, it shows that too.</p>
+
+<div class="card">
+<div class="tabs" style="margin-bottom:10px"><button id="m_spend" class="on">I know my monthly spend</button> <button id="m_tok">I know my monthly tokens</button></div>
+<div class="grid">
+<div id="f_spend"><label>Monthly spend on the strong model (USD, list price)</label><input id="spend" type="number" min="0" step="any" value="1000"></div>
+<div id="f_in" style="display:none"><label>Input tokens / month (millions, all input incl. cached)</label><input id="inTok" type="number" min="0" step="any" value="500"></div>
+<div id="f_out" style="display:none"><label>Output tokens / month (millions)</label><input id="outTok" type="number" min="0" step="any" value="2"></div>
+<div><label>Strong model you use today</label><select id="strong"></select></div>
+<div><label>Cheap model you would route to</label><select id="cheap"></select></div>
+<div><label>Cache hit rate on input (0-100%)</label><input id="h" type="number" min="0" max="100" step="any"></div>
+<div><label>Share of work that can be routed to the cheap model (0-100%)</label><input id="r" type="number" min="0" max="100" step="any"></div>
+<div><label>Retry rate on routed work (extra re-runs, 0-100%)</label><input id="q" type="number" min="0" max="300" step="any"></div>
+</div>
+<details style="margin-top:10px"><summary>Advanced assumptions (measured defaults, editable)</summary><div class="grid" style="margin-top:10px">
+<div><label>Cache-write share of input (0-100%)</label><input id="w" type="number" min="0" max="100" step="any"></div>
+<div><label>Input:output token ratio (spend mode only)</label><input id="io" type="number" min="1" step="any"></div>
+<div><label>Cheap-model token multiplier (tokens it needs vs the strong model for the same work)</label><input id="m" type="number" min="0" step="any"></div>
+<div><label>Strong-model plan+review overhead (% of the routed work's original cost)</label><input id="o" type="number" min="0" step="any"></div>
+<div><label>Cheap-model cache hit rate (0-100%)</label><input id="hc" type="number" min="0" max="100" step="any"></div>
+</div></details></div>
+
+<h2>Result</h2>
+<div class="card"><div class="grid">
+<div><div class="note">Today (all on the strong model)</div><div class="big" id="base">-</div></div>
+<div><div class="note">Estimated with routing (selected inputs)</div><div class="big" id="new">-</div></div>
+<div><div class="note">Difference per month</div><div class="big" id="diff">-</div></div></div></div>
+
+<h2>Low / expected / high range</h2>
+<table id="scn"><thead><tr><th>Scenario</th><th>Routed share</th><th>Retry</th><th>Token mult.</th><th>Overhead</th><th>New cost</th><th>Change</th></tr></thead><tbody></tbody></table>
+<p class="note" id="scnnote"></p>
+
+<h2>Formula (all terms visible)</h2>
+<pre id="formula"></pre>
+<p class="note" id="prov"></p>
+<p class="note"><b>What this is not:</b> it does not measure quality. It assumes the routed work passes your own checks, and the retry rate is what you pay when it does not at first. Work that needs the strong model's judgement should not be counted in the routed share. Prices are public list prices on the date shown; subscriptions bill differently.</p>
+</main>
+<script>
+/*CORE-BEGIN*/
+const PRICES = {"Opus 5.5":{in:4,cw:5,cr:0.20,out:20},"Sonnet 5.5":{in:2,cw:2.5,cr:0.10,out:10},"Fable 5.2":{in:8,cw:10,cr:0.20,out:40},"Opus 5":{in:5,cw:6.25,cr:0.50,out:25},"Haiku 5.5":{in:0.10,cw:0.125,cr:0.01,out:0.50},"GLM-5.3-Flash":{in:0.15,cw:0.15,cr:0.03,out:0.50}};
+function inputCost(p, I, h, w){ return I*(h*p.cr + w*p.cw + (1-h-w)*p.in)/1e6; }   // I in tokens
+function perInputTokenAll(p, h, w, io){ return (h*p.cr + w*p.cw + (1-h-w)*p.in + p.out/io)/1e6; } // $ per input token incl. its share of output
+function estimate(x){
+  // x: strong, cheap (price objects), h,w,hc,r,q,m,o as fractions (m = multiplier), and either {spend,io} or {I,O} in tokens
+  let I, O;
+  if (x.spend !== undefined){ I = x.spend/perInputTokenAll(x.strong, x.h, x.w, x.io); O = I/x.io; } else { I = x.I; O = x.O; }
+  const base = inputCost(x.strong, I, x.h, x.w) + O*x.strong.out/1e6;
+  const cheapRaw = inputCost(x.cheap, x.r*I, x.hc, x.w) + x.r*O*x.cheap.out/1e6;   // routed tokens, if the cheap model needed the same tokens
+  const cheap = x.m*cheapRaw*(1+x.q);                                              // token multiplier, then retries
+  const overhead = x.o*x.r*base;                                                  // strong plan+review
+  const kept = (1-x.r)*base;                                                      // work that stays on the strong model
+  const nu = kept + cheap + overhead;
+  return {I:I, O:O, base:base, kept:kept, cheapRaw:cheapRaw, cheap:cheap, overhead:overhead, nu:nu, diff:base-nu, pct:base>0?(nu-base)/base:0};
+}
+/*CORE-END*/
+/*DEFAULTS-BEGIN*/
+const DEF = {h:0.965, w:0.025, io:238, hc:0.90, m:1.0, o:0.10, r:0.38, q:0.06,
+  scenarios:{low:{r:0.20,q:0.30,m:3.0,o:0.20}, expected:{r:0.38,q:0.06,m:1.0,o:0.10}, high:{r:0.60,q:0.06,m:0.9,o:0.10}},
+  provenance:"Defaults and where they come from (measured 2026-12-14; list prices fetched 2026-12-13 from platform.claude.com/docs/en/about-claude/pricing and docs.z.ai/guides/overview/pricing). h (cache hit 96.5%), w (cache write 2.5%), io (input:output 238:1): a measured 30-day Claude Code log of 133,872 unique API calls (see experiment/RESULTS.md). r (38%): share of those calls already served by the cheap model (50,948 of 133,872); not a promise your work is routable. q (6%): 1 retry in 18 line-runs in the 6-task experiment (experiment/RESULTS.md); low case 30% is our guess, not measured. m: cheap-model tokens vs strong model for the same work; experiment all-in input tokens 0.94x and output tokens 3.6x, expected 1.0, low case 3.0 covers the output ratio. o (10%): strong-model planning plus review cost, which was 88% of the line's cost in the experiment (relative to the strong-only cost of the same task: 1.97 / 19.46 = 10.1%). hc (90%): the cheap model's cache hit in the same logs (91.8%). Prices: public list prices fetched 2026-12-13 (prices.json). The experiment had 18 runs per arm on 6 small tasks; do not extrapolate it to your workload without measuring."};
+/*DEFAULTS-END*/
+const $ = id => document.getElementById(id); let mode = "spend";
+const money = v => (v<0?"-":"")+"$"+Math.abs(v).toLocaleString(undefined,{maximumFractionDigits:v>=100?0:2});
+const pctf = v => (v*100).toFixed(1)+"%";
+for (const k of Object.keys(PRICES)){ for (const id of ["strong","cheap"]){ const o=document.createElement("option"); o.value=o.textContent=k; $(id).appendChild(o);} }
+$("strong").value="Opus 5.5"; $("cheap").value="GLM-5.3-Flash";
+$("h").value=DEF.h*100; $("w").value=DEF.w*100; $("io").value=DEF.io; $("hc").value=DEF.hc*100; $("m").value=DEF.m; $("o").value=DEF.o*100; $("r").value=DEF.r*100; $("q").value=DEF.q*100;
+function read(){ const n=id=>parseFloat($(id).value)||0; const x={strong:PRICES[$("strong").value],cheap:PRICES[$("cheap").value],h:n("h")/100,w:n("w")/100,hc:n("hc")/100,r:n("r")/100,q:n("q")/100,m:n("m"),o:n("o")/100,io:Math.max(1,n("io"))};
+  if (mode==="spend") x.spend=n("spend"); else { x.I=n("inTok")*1e6; x.O=n("outTok")*1e6; } return x; }
+function render(){
+  const x=read(); if (x.h+x.w>1){ $("formula").textContent="Cache hit rate + cache-write share must not exceed 100%."; return; }
+  const e=estimate(x); $("base").textContent=money(e.base); $("new").textContent=money(e.nu); $("diff").textContent=(e.diff>=0?"saves ":"costs ")+money(Math.abs(e.diff)); $("diff").className="big"+(e.diff<0?" neg":"");
+  const rows=[]; for (const [name,s] of Object.entries(DEF.scenarios)){ const y=Object.assign({},x,s); const z=estimate(y); rows.push(`<tr><td>${name}</td><td>${pctf(s.r)}</td><td>${pctf(s.q)}</td><td>${s.m}x</td><td>${pctf(s.o)}</td><td>${money(z.nu)}</td><td class="${z.pct>0?"neg":""}">${z.pct<=0?"":"+"}${pctf(z.pct)}</td></tr>`); }
+  document.querySelector("#scn tbody").innerHTML=rows.join("");
+  $("scnnote").textContent="Scenarios override routed share, retry, token multiplier and overhead only; everything else comes from the inputs above. Low = we route less and need more retries; high = the opposite.";
+  $("formula").textContent=
+`Base      = input_tokens x (h x cache_read + w x cache_write + (1-h-w) x input_price) + output_tokens x output_price
+          = ${money(e.base)}   (input ${(e.I/1e6).toFixed(1)}M tok, output ${(e.O/1e6).toFixed(2)}M tok, ${$("strong").value} prices)
+Kept      = (1 - r) x Base = ${(1-x.r).toFixed(3)} x ${money(e.base)} = ${money(e.kept)}
+Cheap     = m x (routed tokens priced on ${$("cheap").value}) x (1 + q) = ${x.m} x ${money(e.cheapRaw)} x ${(1+x.q).toFixed(2)} = ${money(e.cheap)}
+Overhead  = o x r x Base = ${x.o} x ${x.r} x ${money(e.base)} = ${money(e.overhead)}
+New cost  = Kept + Cheap + Overhead = ${money(e.nu)}   (change ${e.pct<=0?"":"+"}${pctf(e.pct)})
+h = cache hit rate, w = cache-write share, r = routed share, q = retry rate, m = cheap-model token multiplier, o = strong-model plan+review overhead.
+Spend mode converts your spend to tokens using the input:output ratio and the cache mix above, so cache rate and prices affect the answer.`;
+  $("prov").textContent=DEF.provenance;
+}
+for (const id of ["spend","inTok","outTok","strong","cheap","h","w","io","hc","r","q","m","o"]) $(id).addEventListener("input",render);
+function setMode(m){mode=m;$("m_spend").className=m==="spend"?"on":"";$("m_tok").className=m==="tok"?"on":"";$("f_spend").style.display=m==="spend"?"":"none";$("f_in").style.display=$("f_out").style.display=m==="tok"?"":"none";render();}
+$("m_spend").onclick=()=>setMode("spend"); $("m_tok").onclick=()=>setMode("tok"); render();
+</script></body></html>

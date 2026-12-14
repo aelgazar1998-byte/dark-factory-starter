@@ -1,0 +1,115 @@
+{
+  "name": "ad-copy-variations",
+  "created": "2026-12-14T11:33:28Z",
+  "work": {
+    "weekly_manual": [
+      "Write ad copy for one product each week",
+      "Send the copy drafts to the store owner",
+      "Check prices mentioned against the product sheet"
+    ],
+    "first_task": "Ad copy variations",
+    "frequency": "weekly",
+    "facts_source": "the product sheet at inputs/product-<name>.md"
+  },
+  "target": {
+    "result_7d": "3 variations for the featured product, reviewed by me",
+    "result_30d": "4 weeks of variations, every one reviewed by me",
+    "result_90d": "Review at 20 percent, no forbidden word published",
+    "kpis": [
+      {
+        "name": "variation sets per week",
+        "today": 1.0,
+        "target": 1.0
+      },
+      {
+        "name": "minutes I spend per set",
+        "today": 30.0,
+        "target": 8.0
+      },
+      {
+        "name": "forbidden words caught by me",
+        "today": 1.0,
+        "target": 0.0
+      }
+    ]
+  },
+  "models": {
+    "ai_tool": "claude code",
+    "worker_model": "claude-sonnet-5-5",
+    "judge_model": "claude-opus-5-5",
+    "worker_command": [
+      "PYTHON",
+      "worker.py"
+    ],
+    "judge_command": [
+      "PYTHON",
+      "judge.py"
+    ],
+    "monthly_budget": 15.0
+  },
+  "access": {
+    "may_read": [
+      "inputs/"
+    ],
+    "may_write": [
+      "lines/ad-copy-variations/out/",
+      "queue/"
+    ]
+  },
+  "review": {
+    "run_without_you": [
+      "draft 3 ad copy variations from the product sheet",
+      "check the price in the copy against the sheet"
+    ],
+    "needs_you": [
+      "anything the store owner or clients will see",
+      "anything that spends money"
+    ],
+    "fixed_steps": [
+      "Read the product name and price from the sheet",
+      "Fill the 3-variation template",
+      "Copy the notes line from the sheet"
+    ],
+    "minutes_per_day": 10,
+    "minutes_per_review": 8,
+    "pieces_per_week": 1,
+    "review_target_pct": 20
+  },
+  "quality": {
+    "accepted": [
+      "Contains the exact phrase 'AD COPY VARIATIONS' at the start",
+      "Contains exactly 3 variations numbered 1 2 and 3",
+      "Every number from the source appears in the text"
+    ],
+    "rejected": [
+      "Contains the word 'guaranteed'",
+      "Mentions a number that is not in the source",
+      "Is longer than 400 words"
+    ],
+    "excellent": [
+      "Each variation is 2 sentences or fewer",
+      "One variation names the product price",
+      "Each variation ends with a call to action"
+    ]
+  },
+  "stop_rule": {
+    "max_tries": 3
+  },
+  "lines": {
+    "ad-copy-variations": {
+      "task": "Ad copy variations",
+      "worker_command": [
+        "PYTHON",
+        "worker.py"
+      ],
+      "judge_command": [
+        "PYTHON",
+        "judge.py"
+      ],
+      "max_tries": 3,
+      "categories": [],
+      "checks": "lines/ad-copy-variations/checks.json"
+    }
+  },
+  "red_lines_locked": true
+}
